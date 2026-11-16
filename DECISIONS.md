@@ -89,13 +89,52 @@ Matriks policy (aktor × target × aksi) harus lulus sebelum perubahan aturan di
 Item tampil hanya jika route-nya terdaftar, lolos `can`, dan flag `when` aktif; grup atau induk tanpa anak yang tampil ikut disembunyikan.
 Konsekuensi: menambah menu cukup menyunting `config/admin.php`; menu tanpa halaman tidak pernah menjadi tautan mati. Kekurangannya, salah ketik nama route membuat item hilang tanpa error, jadi pemeriksaan kesiapan di Showcase dan tes `Navigation` wajib dijaga.
 
-**D24. Halaman Showcase untuk developer, hanya di lingkungan local.** Disepakati.
-Dikendalikan `SHOWCASE_ENABLED` (default: aktif hanya bila `APP_ENV=local`); tidak terdaftar di production. Contoh komponen dirender dari kode yang sama dengan yang ditampilkan, sehingga perubahan API komponen langsung terlihat sebagai galat di halaman itu.
+**D24. Halaman Docs untuk developer dan AI agent, hanya di lingkungan local.** Disepakati.
+Route `showcase` (label menu "Docs"), dikendalikan `SHOWCASE_ENABLED` (default: aktif hanya bila `APP_ENV=local`); tidak terdaftar di production. Isinya: penjelasan Core, cara memakai, contoh komponen yang dirender dari kode yang sama dengan yang ditampilkan, inventaris yang dihitung dari aplikasi berjalan, serta `REQUIREMENTS.md`, `DECISIONS.md`, dan `AGENTS.md` yang dirender dari berkas.
+
+**D25. Penulisan role hanya lewat Action.** Disepakati.
+`SaveRole`, `DeleteRole`, dan `ChangeRole` adalah satu-satunya jalur tulis. Livewire dan HTTP hanya adaptor tipis; aturan validasi satu sumber (`RoleRules`). Konsekuensi: satu `Role::create()` atau `syncRoles()` di tempat lain membuka celah eskalasi hak.
+
+**D26. API v1 baca-saja secara bawaan.** Disepakati.
+Token pribadi Sanctum, prefix `/api/v1`, respons selalu JSON untuk `api/*`, dibatasi 60 permintaan per menit per pengguna. Endpoint tulis (role) hanya terdaftar bila `ADMIN_API_WRITES=true`. Dokumentasi otomatis lewat Scramble di `/docs/api`; di luar local hanya Super Admin yang bisa membukanya, dan `scramble:export` dipakai untuk berbagi berkas.
+
+**D27. Akses API diputuskan empat lapis.** Disepakati.
+Token sah, pemilik memegang `api.access`, token punya scope endpoint itu, dan policy mengizinkan. Scope yang boleh dipilih dibatasi permission pemilik (`ApiScope::requires()`). Token: maksimal 5 per akun, berlaku 30, 90, atau 180 hari (tanpa "selamanya"), dibuat dengan konfirmasi password, ditampilkan sekali. Dicabut otomatis saat akun dinonaktifkan, password direset, atau role pemilik kehilangan `api.access` lewat halaman Users; bila izin dicabut dari role, token tidur tanpa dihapus.
+
+**D28. Integrasi antar-sistem sebaiknya memakai akun layanan.** Asumsi.
+Token pribadi ikut mati ketika pegawainya pindah. Penerbitan token oleh admin untuk akun layanan belum ada (sementara lewat tinker).
+
+**D29. Pencarian global memakai pola `SearchSource`.** Disepakati.
+Tiap model punya satu kelas yang mendeklarasikan kolom (notasi titik untuk relasi), judul, keterangan, dan URL; mesinnya generik dan hanya mencari sumber yang terdaftar di `config('admin.search')` (opt-in). Kata kunci dipecah per kata (semua kata harus cocok), minimal 2 karakter, maksimal 5 kata, 5 hasil per kelompok. Keamanan ada di `canSearch` dan `query` tiap sumber. Halaman tidak ikut dicari.
+
+**D30. Notifikasi akun (lonceng) memakai notifikasi database.** Disepakati.
+Satu kelas `AccountNotice` (teks dan path relatif saja). Empat peristiwa: role diubah orang lain, token dicabut admin, password diganti (lewat `User::changePassword()`), dan 2FA yang sudah terkonfirmasi dimatikan. Hanya untuk pemilik akun, tanpa polling, dibersihkan harian (dibaca lebih dari 30 hari, tak pernah dibaca lebih dari 180 hari). Notifikasi tidak menggantikan email untuk peristiwa keamanan.
+
+**D31. Dashboard Core netral.** Disepakati.
+Sapaan memakai zona waktu tampilan dari Settings, kartu status akun untuk semua pengguna, ringkasan akun dan akun terbaru hanya bagi yang boleh melihat pengguna, dan titik sambung `dashboard/extra.blade.php` untuk widget aplikasi.
+
+**D32. Landing publik dikendalikan `starter.landing`.** Disepakati.
+Tombol utama mengarah ke pendaftaran hanya bila `registration_enabled` aktif; jika tidak, ke halaman masuk.
+
+**D33. Komponen unggah berkas khusus Livewire, satu berkas.** Disepakati.
+Pemeriksaan jenis dan ukuran di browser hanya kenyamanan; validasi server menentukan. Simpan di disk non-publik. Tidak dirender interaktif di halaman Docs.
+
+**D34. Dokumentasi diperlakukan sebagai bagian dari kode.** Disepakati.
+`AGENTS.md` adalah pintu masuk AI agent, `DECISIONS.md` dan `REQUIREMENTS.md` dirender di halaman Docs, dan `php artisan core:inventory` menghasilkan inventaris nyata dalam JSON. Bila dokumen berbeda dari inventaris, inventaris yang dipercaya.
+
+**D35. Nama route inti adalah kontrak.** Disepakati.
+`dashboard`, `profile`, `account.details`, `account.security`, `account.api`, `settings.general`, `settings.mail`, `users.index`, `roles.index`, `search`, `notifications.*`. Mengubahnya berarti memperbarui semua pemanggil; pemeriksaan kesiapan di halaman Docs memverifikasi keberadaannya.
+
+**D36. Dokumen proyek tidak dibuat atau diubah agen tanpa diminta pemilik.** Disepakati.
+Bila perubahan membuat `DECISIONS.md` atau `REQUIREMENTS.md` usang, agen menyebutkannya dalam balasan.
 
 ## Pertanyaan terbuka
-
 - **Q01.** Palet: kode memakai Tailwind murni dengan token `brand-*` (indigo, mengikuti referensi desain). Jika tema DaisyUI dengan primary merah masih dikehendaki, pilih salah satu; keduanya tidak boleh hidup bersamaan.
 - **Q02.** Masa berlaku tautan undangan akun baru.
 - **Q03.** Siapa yang boleh mereset 2FA pengguna lain, dan bagaimana dicatat.
 - **Q04.** Pencatatan aktivitas (perubahan role, penonaktifan akun, perubahan setelan).
-- **Q05.** Bentuk API READ-only untuk dinas, dan di mana batas antara Core dan proyek.
+- **Q05.** Akun layanan untuk integrasi antar-sistem: token diterbitkan admin untuk akun layanan (belum ada UI), dan batas antara Core dan proyek.
+- **Q06.** Tombol bantuan "?" di topbar ditunda. Tentukan isinya (dokumentasi, kontak, pintasan) sebelum dibuat.
+- **Q07.** Notifikasi keamanan (password, 2FA) lewat email, karena korban pembajakan akun tidak melihat lonceng.
+- **Q08.** Pencarian untuk layar kecil; kotak saat ini hanya tampil mulai lebar `md`.
+- **Q09.** Apakah akun berlevel tinggi wajib memakai 2FA.

@@ -47,9 +47,43 @@ Kolom Status: **Ada** (sudah dibuat), **Belum** (diputuskan, belum dikerjakan), 
 | U2 | Notifikasi (toast dan alert inline) | Ada |
 | U3 | Halaman error (401, 403, 404, 419, 429, 500, 503) | Ada |
 | U4 | Konfigurasi deploy | Belum |
-| U5 | API READ-only untuk integrasi data (disiapkan sederhana; detail per proyek) | Belum |
-| U6 | Halaman Showcase untuk developer: referensi komponen, cara memakai Core, pemeriksaan kesiapan; hanya di lingkungan local | Ada |
+| U5 | API v1 baca-saja untuk integrasi data (lihat bagian API dan integrasi) | Ada |
+| U6 | Halaman Docs untuk developer dan AI agent (rute `showcase`), hanya di lingkungan local | Ada |
 | U7 | Sidebar hanya menampilkan menu yang route-nya ada dan boleh diakses pengguna | Ada |
+
+### API dan integrasi
+
+| ID | Kebutuhan | Status |
+|---|---|---|
+| X1 | API v1 baca-saja: users, roles, permissions | Ada |
+| X2 | Token pribadi dengan scope, masa berlaku, batas jumlah, tampil sekali | Ada |
+| X3 | Akses API dikunci per role lewat permission `api.access` | Ada |
+| X4 | Endpoint tulis role di API (nonaktif secara bawaan) | Ada |
+| X5 | Dokumentasi API otomatis (Scramble) | Ada |
+| X6 | Token untuk akun layanan, diterbitkan admin | Belum |
+
+### Pencarian, notifikasi, berkas, dan halaman awal
+
+| ID | Kebutuhan | Status |
+|---|---|---|
+| P1 | Pencarian global berbasis `SearchSource` | Ada |
+| P2 | Pencarian tersedia di layar kecil | Belum |
+| N1 | Notifikasi akun (lonceng) untuk empat peristiwa | Ada |
+| N2 | Notifikasi keamanan lewat email | Belum |
+| F1 | Komponen unggah berkas (satu berkas) | Ada |
+| F2 | Unggah banyak berkas atau yang dapat dilanjutkan | Belum |
+| H1 | Tombol bantuan "?" di topbar | Belum |
+| D1 | Dashboard netral dengan ringkasan akun | Ada |
+| L1 | Landing publik | Ada |
+
+### Dokumentasi untuk developer dan AI agent
+
+| ID | Kebutuhan | Status |
+|---|---|---|
+| G1 | Halaman Docs: penjelasan, cara memakai, komponen, requirements, decisions | Ada |
+| G2 | `AGENTS.md` sebagai pintu masuk AI agent | Ada |
+| G3 | Inventaris nyata dalam JSON (`php artisan core:inventory`) | Ada |
+| G4 | Pemeriksaan kesiapan di halaman Docs | Ada |
 
 ## Non-fungsional
 

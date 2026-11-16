@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Inventory;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Artisan;
@@ -21,3 +22,9 @@ Artisan::command('notifications:prune', function () {
 })->purpose('Delete old notifications');
 
 Schedule::command('notifications:prune')->daily();
+
+Artisan::command('core:inventory {--pretty}', function () {
+    $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | ($this->option('pretty') ? JSON_PRETTY_PRINT : 0);
+
+    $this->line(json_encode(Inventory::all(), $flags));
+})->purpose('Print a machine-readable inventory of the app');

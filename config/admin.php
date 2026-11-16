@@ -45,7 +45,7 @@ return [
         [
             'title' => 'Developer',
             'items' => [
-                ['label' => 'Showcase', 'icon' => 'book-open', 'route' => 'showcase', 'when' => 'admin.showcase'],
+                ['label' => 'Docs', 'icon' => 'book-open', 'route' => 'showcase', 'when' => 'admin.showcase'],
             ],
         ],
     ],
